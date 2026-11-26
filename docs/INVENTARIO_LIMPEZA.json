@@ -1,0 +1,17 @@
+{
+  "data": "2026-11-26",
+  "criterio": "Preservar fontes da distribuição v4.0, documentação e testes sintéticos; remover dados locais e material histórico após backup informado pelo usuário.",
+  "itens_anteriores_primeiro_nivel": 155,
+  "itens_removidos_primeiro_nivel": 94,
+  "categorias_removidas": [
+    "exportações e bases locais",
+    "coletas e relatórios de clientes",
+    "configurações locais",
+    "dependências vendorizadas",
+    "pacotes antigos",
+    "experimento API",
+    "scripts e testes históricos dependentes de dados reais"
+  ],
+  "banco_externo_removido": false,
+  "backup_integral": "Informado pelo proprietário; não incorporado ao repositório."
+}

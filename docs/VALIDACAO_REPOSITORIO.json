@@ -1,0 +1,20 @@
+{
+  "data": "2026-11-26",
+  "base_funcional": "v4.0",
+  "revisao_repositorio": 1,
+  "validacoes": {
+    "fontes_e_imports": "aprovado",
+    "hashes_e_crc_pacotes": "aprovado",
+    "agenda_e_reinicio_sem_sobreposicao": "aprovado com dados sintéticos",
+    "grafico_publico_sem_dados_pessoais": "aprovado com dados sintéticos",
+    "dependencias": "instaladas em ambiente virtual temporário fora do repositório, removido ao concluir",
+    "gitignore": "lista de publicação conferida com Git temporário",
+    "varredura": "sem identificadores longos, contatos reais ou caminho pessoal nos arquivos publicáveis verificados"
+  },
+  "limites": [
+    "Não executada coleta no RHiD real nesta revisão",
+    "Não executada instalação PostgreSQL nesta revisão",
+    "Homologação completa Linux pendente",
+    "Banco PostgreSQL fora da pasta preservado"
+  ]
+}

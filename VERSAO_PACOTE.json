@@ -1,0 +1,11 @@
+{
+  "produto": "RHID_Dashboard",
+  "versao": "v4.0",
+  "data": "2026-11-23",
+  "coleta": "coleta-v4.0",
+  "instalacao": "nova",
+  "banco_incluido": false,
+  "credenciais_incluidas": false,
+  "revisao_repositorio": "1",
+  "data_repositorio": "2026-11-26"
+}

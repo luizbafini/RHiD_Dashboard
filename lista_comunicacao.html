@@ -1,0 +1,9 @@
+<section id="comunicacao-lista" style="margin:28px 0;background:white;padding:24px;border-radius:10px">
+<h2>Comunicação por empresa</h2>
+<p class="sub">Base: empresas com RHiD ativo. Sem comunicação observada significa ausência de marcação do dia até a coleta; não comprova indisponibilidade. Confira a data da coleta antes de agir.</p>
+<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:end">
+<label>Comunicação<select id="comunicacao-filtro"><option value="sem">Sem comunicação observada hoje</option><option value="com">Com comunicação observada hoje</option><option value="todas">Todas as empresas</option></select></label>
+<label>Pesquisar empresa<input id="comunicacao-pesquisa" type="search" placeholder="Nome ou identificador da empresa"></label></div>
+<p id="comunicacao-lista-status" class="sub" role="status">Carregando empresas…</p>
+<div class="wrap"><table><thead><tr><th>Empresa</th><th>Comunicação no dia</th><th>Última marcação disponível</th><th>Última coleta</th><th>Análise</th></tr></thead><tbody id="comunicacao-empresas"></tbody></table></div></section>
+<style>#comunicacao-lista label{display:flex;flex-direction:column;gap:8px;font-size:14px}#comunicacao-lista select,#comunicacao-lista input{min-height:44px;padding:9px 12px;border:1px solid #a9bfcc;border-radius:6px;font:inherit;color:#183044;background:white}#comunicacao-lista button{padding:9px 14px;border:0;border-radius:6px;background:#087f7a;color:white;cursor:pointer}</style>

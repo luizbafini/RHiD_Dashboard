@@ -1,0 +1,53 @@
+# Credenciais, configurações locais e bancos
+.segredos/
+.postgresql/
+config/
+*.enc
+*.key
+*.dpapi
+*.dump
+*.sqlite*
+*.db
+.env
+.env.*
+
+# Dados de clientes, relatórios e diagnósticos
+/dados/
+/auditoria/
+/backups/
+/entregas/
+/distribuicao/
+/diagnosticos/
+*.csv
+*.afd
+*.pdf
+*.zip
+*.rar
+/catalogo_validado.json
+/lote_cadastro_site*.json
+/painel_todos.html
+
+# Ambientes, navegadores e caches locais
+.runtime_python/
+.python/
+.venv/
+.tools/
+.browsers/
+.cache/
+__pycache__/
+*.py[cod]
+*.log
+/node_modules/
+
+# Artefatos de build e ferramentas locais
+/dist/
+/build/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+*.tmp

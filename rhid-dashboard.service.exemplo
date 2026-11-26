@@ -1,0 +1,21 @@
+[Unit]
+Description=RHID Dashboard
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=rhid
+Group=rhid
+WorkingDirectory=/opt/rhid-dashboard
+ExecStart=/opt/rhid-dashboard/.venv/bin/python /opt/rhid-dashboard/servico_navegador.py
+Environment=PYTHONUNBUFFERED=1
+Environment=LOGME_BROWSER_CHANNEL=
+UMask=0077
+Restart=on-failure
+RestartSec=30
+KillSignal=SIGINT
+TimeoutStopSec=120
+
+[Install]
+WantedBy=multi-user.target

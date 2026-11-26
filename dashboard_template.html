@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Logme | Monitoramento RHiD</title>
+<style>
+:root{font-family:Segoe UI,Arial,sans-serif;color:#183044;background:#f2f6fa}*{box-sizing:border-box}body{margin:0}header{background:#173b51;color:white;padding:30px max(24px,calc((100vw - 1200px)/2))}h1{font-size:30px;margin:5px 0}header p{color:#d3e4ed;margin:6px 0}main{max-width:1250px;margin:auto;padding:24px}.tag{font-size:12px;letter-spacing:2px;color:#79dbd5}label{display:block;margin-bottom:8px;font-weight:600}select{padding:11px;max-width:100%;font-size:16px;border:1px solid #a9bfcc;border-radius:6px;background:white;color:#183044}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:22px 0}.metric{background:white;padding:20px;border-radius:8px;border-top:3px solid #15968f}.metric b{display:block;font-size:32px;margin-top:8px}.metric span{font-size:13px;color:#466174}.note{padding:14px 18px;background:#fff1da;border-left:4px solid #c17c17;margin:18px 0;line-height:1.6}h2{font-size:21px;margin-top:30px}h3{font-size:16px}table{border-collapse:collapse;width:100%;background:white}th,td{text-align:left;padding:13px 11px;border-bottom:1px solid #dde6ed;font-size:14px}th{color:#466174;font-size:12px}td.num,th.num{text-align:right}.wrap{overflow:auto}.sub{color:#526c7d;font-size:14px;line-height:1.6}.bars{display:grid;grid-template-columns:repeat(60,1fr);gap:5px;align-items:end;height:170px;padding-top:15px}.bar{background:#188f89;min-height:2px;border-radius:3px 3px 0 0}.axis{display:flex;justify-content:space-between;font-size:12px;color:#526c7d;margin-top:8px}.months{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.month{background:white;padding:17px}.track{background:#dce7ed;height:8px;margin-top:10px}.fill{background:#188f89;height:8px}.offline{color:#a84421;font-weight:600}.online{color:#08766c;font-weight:600}details{margin-top:24px;background:white;padding:18px;line-height:1.7}summary{cursor:pointer;font-weight:600}footer{margin:26px 0;font-size:13px;color:#526c7d}@media(max-width:650px){main{padding:16px}.months{grid-template-columns:1fr}.bars{grid-template-columns:repeat(60,1fr);gap:2px}h1{font-size:25px}header{padding:22px 16px}}@media print{select{border:0}.note{background:#fff}header{background:#fff;color:#183044}}
+</style></head><body><header><div class="tag">LOGME · RHID</div><h1>Monitoramento operacional</h1><p>Logme · dados até a coleta de cada cliente</p></header><main><!--FLUXOS-MANUAIS-INICIO-->
+<section id="rotinas-manuais" style="margin:18px 0 24px">
+  <h2>Rotinas de coleta pelo site</h2>
+  <div style="display:flex;gap:12px;flex-wrap:wrap">
+    <button type="button" id="atualizar-dados" style="padding:12px 18px;background:#087f7a;color:white;border:0;border-radius:6px;font-size:16px">Atualizar Dados</button>
+    <button type="button" id="refazer-analise" style="padding:12px 18px;background:white;color:#173b51;border:1px solid #a9bdc9;border-radius:6px;font-size:16px">Refazer Análise Inicial</button><button id="abrir-configuracoes" type="button" style="padding:12px 18px;background:white;color:#173b51;border:1px solid #a9bdc9;border-radius:6px;font-size:16px">Configurações</button>
+  </div>
+  <p class="sub">Os botões iniciam a coleta nas telas do RHiD, sem API de integração. O serviço local precisa estar aberto; acompanhe o progresso abaixo.</p>
+  <details><summary>O que cada rotina faz</summary>
+    <p><strong>Atualizar Dados:</strong> funcionários e marcações até a coleta, inclusive celular/web. Em uma instalação nova, o período inicial é escolhido no configurador. Depois: D−3 até hoje, ampliando para cobrir interrupções. Reconciliação de 60 dias a cada 7 dias ou no retorno de comunicação de um REP. O histórico fica no PostgreSQL; os downloads são temporários.</p>
+    <p><strong>Refazer Análise Inicial:</strong> carteira de clientes, empresas/CNPJs, equipamentos, modelo, serial e identificação de REP físico. Não exporta nem lê AFD e mantém os indicadores da última coleta diária com sua data original.</p>
+  </details>
+  <noscript>Ative JavaScript para executar as rotinas e consultar os filtros.</noscript>
+</section>
+
+
+
+<dialog id="confirmar-atualizacao" style="max-width:620px;border:1px solid #a9bfcc;border-radius:8px;padding:24px"><p id="atualizacao-em-andamento"></p><div style="display:flex;gap:12px;flex-wrap:wrap"><button id="continuar-atualizacao" type="button">Continuar Atualização em Andamento</button><button id="nova-atualizacao" type="button">Iniciar nova Atualização</button></div><p class="sub">Ao reiniciar, a etapa atual termina com segurança e a nova coleta recomeça pelo primeiro cliente. Dados já validados permanecem no banco.</p></dialog>
+
+
+
+
+
+
+
+
+
+
+
+<dialog id="configuracoes-painel" style="width:min(1000px,95vw);max-height:85vh;overflow:auto;border:1px solid #a9bfcc;border-radius:10px;padding:24px;color:#183044">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:16px"><h2 style="margin:0">Configurações</h2><button id="config-fechar" type="button">Fechar</button></div>
+<h3>Acesso RHiD</h3><p id="credencial-status" class="sub"></p>
+<h3>Execução do navegador</h3><label class="checkbox-agenda"><input id="navegador-sem-janela" type="checkbox" checked> Executar coletas sem abrir janela do Chrome</label><p class="sub">Aplicado na próxima coleta. A configuração e validação do acesso pelo arquivo 04 continuam abrindo uma janela.</p>
+<h3>Gráfico em outra tela</h3><label class="checkbox-agenda"><input id="grafico-rede" type="checkbox"> Disponibilizar somente o gráfico na rede local</label><p class="sub">Aplicado ao salvar, sem reiniciar. Endereço: http://IP-DESTE-COMPUTADOR:8771/. Somente totais e data da coleta são exibidos; o painel operacional permanece local. Se o acesso local funcionar mas outro computador não acessar, confira o IP e a liberação TCP 8771 no firewall da rede.</p><p id="grafico-rede-status" class="sub" role="status"></p>
+<h3>Agendamentos de atualização</h3><p class="sub">Cadastre quantos horários precisar. Horário de Brasília. Alterar esta lista não interrompe a coleta atual.</p>
+<div id="agenda-lista"></div>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px"><button id="agenda-adicionar" type="button">Adicionar agendamento</button><button id="agenda-salvar" type="button" style="background:#087f7a;color:white">Salvar configurações</button></div>
+<p id="agenda-status" role="status" class="sub"></p>
+<p class="sub">Salvar não inicia atualização. Horários já passados não são recuperados. Mantenha o computador ligado, conectado e o serviço aberto antes dos horários escolhidos. Se uma coleta já estiver em andamento no horário agendado, não será criada outra na fila. O botão Atualizar Dados continua disponível para execução manual.</p>
+</dialog>
+<style id="estilo-configuracoes">
+#configuracoes-painel button{cursor:pointer;padding:10px 14px;border:1px solid #a9bfcc;border-radius:6px;background:white;color:#183044}
+#configuracoes-painel .regra-agenda{border:1px solid #dce7ed;border-radius:8px;padding:16px;margin:12px 0;background:#f7fafc}
+#configuracoes-painel .campos-agenda{display:flex;gap:14px;flex-wrap:wrap;align-items:end}
+#configuracoes-painel label{display:flex;flex-direction:column;gap:6px;font-size:14px;margin:0}
+#configuracoes-painel label.checkbox-agenda{flex-direction:row;align-items:center}
+#configuracoes-painel input:not([type=checkbox]),#configuracoes-painel select{padding:9px;font-size:14px;max-width:220px;border:1px solid #a9bfcc;border-radius:5px}
+#configuracoes-painel .dias-agenda{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+</style>
+<script id="botoes-automaticos">(()=>{
+ const qtd=(n,s,p)=>n+' '+(n===1?s:p);
+ const byId=id=>document.getElementById(id),cfg=()=>window.LOGME_LOCAL||{url:'http://127.0.0.1:8770',key:''};
+ const box=byId('rotinas-manuais');let status=byId('execucao-status');
+ if(!status){status=document.createElement('p');status.id='execucao-status';status.className='sub';status.setAttribute('role','status');status.setAttribute('aria-live','polite');box.append(status)}
+ let tempo=byId('tempo-execucao');if(!tempo){tempo=document.createElement('p');tempo.id='tempo-execucao';tempo.className='sub';box.append(tempo)}
+ let timer=null,baseline=null,initialized=false,observed=null,current=null;
+ let initialButton=document.createElement('button');initialButton.id='retomar-carga-inicial';initialButton.type='button';initialButton.textContent='Retomar carga inicial';initialButton.hidden=true;box.append(initialButton);
+ let initialInfo=document.createElement('p');initialInfo.id='carga-inicial-status';initialInfo.className='sub';box.append(initialInfo);
+ initialButton.addEventListener('click',()=>run('inicial'));
+ function network(s){const e=byId('grafico-rede-status');if(!e||!s)return;e.textContent=s.ativo?'Gráfico em rede ativo: '+(s.urls||[]).join(' · '):(s.erro||'Gráfico em rede desativado. Marque a opção e salve para abrir a porta 8771.');}
+ const clock=s=>s?new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(s)):'horário não informado';
+ const duracao=v=>{v=Math.floor(Number(v)||0);return (v>=3600?Math.floor(v/3600)+' h ':'')+(v>=60?Math.floor(v%3600/60)+' min ':'')+(v%60)+' s'};
+ async function api(path,body){const c=cfg();const r=await fetch(c.url+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','X-Job-Key':c.key},...(body?{body:JSON.stringify(body)}:{})});return {r,s:await r.json()};}
+ function conflict(s,mode){current={...s,requestedMode:mode};byId('atualizacao-em-andamento').textContent='Atualização em andamento iniciada às '+clock(s.started)+(s.origem==='agendada'?' (agendada).':'.')+' Deseja aguardar o término da atualização, ou cancelar a atualização em andamento e iniciar uma nova atualização?';const d=byId('confirmar-atualizacao');if(!d.open)d.showModal();}
+ async function poll(){clearTimeout(timer);try{const {r,s}=await api('/api/status');if(!r.ok)throw Error();
+   network(s.grafico_rede_estado);
+   const initial=s.carga_inicial;initialButton.hidden=!initial||initial.concluida;initialButton.disabled=s.running;initialInfo.textContent=initial&&!initial.concluida?'Carga inicial pendente: '+qtd((initial.pendentes||[]).length,'empresa pendente','empresas pendentes')+'. Clientes já confirmados serão preservados.':'';
+   const last=s.ultima_execucao;tempo.textContent=(last?'Última execução de dados: '+duracao(last.duracao_segundos)+' · '+last.done+'/'+last.total+' empresas · '+last.resultado:'Última duração: ainda não disponível; será medida na próxima execução.')+(s.running?' · Em andamento há '+duracao(s.decorrido_segundos)+'. O tempo pode variar.':'');
+   byId('atualizar-dados').disabled=false;byId('refazer-analise').disabled=s.running;
+   if(!initialized){baseline=s.run_id;initialized=true}if(s.running)observed=s.run_id;
+   status.textContent=(s.running?'Em execução desde '+clock(s.started)+' · ':'')+(s.mode||'')+' · '+s.done+'/'+s.total+' · '+s.message;
+   if(s.errors?.length)status.textContent+=' · '+s.errors.map(e=>e.dominio+': '+e.motivo).join(' | ');
+   if(s.backup_erro)status.textContent+=' · '+s.backup_erro;
+   if(s.agenda_erro)status.textContent+=' · '+s.agenda_erro;
+   byId('credencial-status').textContent=s.acesso_protegido?'Acesso RHiD salvo e protegido. Para trocar, feche o serviço e execute o configurador de acesso (04).':'Para não digitar o acesso a cada abertura: feche o serviço e execute 04 - Configurar Acesso RHiD.cmd uma vez.';
+   if(!s.running&&s.finished&&((observed&&observed===s.run_id)||s.run_id!==baseline)){location.reload();return}
+   timer=setTimeout(poll,s.running?2000:10000);
+ }catch{byId('atualizar-dados').disabled=false;byId('refazer-analise').disabled=false;status.textContent='Serviço local indisponível. Abra 03 - Iniciar Dashboard.cmd e reabra o painel.';timer=setTimeout(poll,10000)}}
+ async function run(mode){if(!cfg().key){status.textContent='Abra 03 - Iniciar Dashboard.cmd para executar a coleta.';return}
+   try{const {r,s}=await api('/api/run',{mode});if(r.status===409){conflict(s.current,mode);return}if(!r.ok)throw Error();observed=s.current.run_id;poll()}catch{status.textContent='Não foi possível iniciar a atualização; confira o serviço local.'}}
+ byId('atualizar-dados').addEventListener('click',()=>run('dados'));
+ byId('refazer-analise').addEventListener('click',()=>run('cadastro'));
+ byId('continuar-atualizacao').addEventListener('click',()=>{byId('confirmar-atualizacao').close();poll()});
+ byId('nova-atualizacao').addEventListener('click',async()=>{if(!current)return;const requested=current;
+   try{const {r,s}=await api('/api/restart',{run_id:requested.run_id,mode:requested.requestedMode});if(r.status===409){conflict(s.current,requested.requestedMode);return}if(!r.ok)throw Error();byId('confirmar-atualizacao').close();status.textContent=s.message;poll()}catch{status.textContent='Não foi possível solicitar o reinício; a execução atual foi mantida.'}});
+ let draft=[];
+ const escape=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function renderAgenda(){byId('agenda-lista').innerHTML=draft.map((p,i)=>`<div class="regra-agenda" data-id="${escape(p.id)}"><div class="campos-agenda">
+ <label>Nome<input data-campo="nome" value="${escape(p.nome)}" maxlength="80"></label>
+ <label class="checkbox-agenda"><input data-campo="ativo" type="checkbox" ${p.ativo?'checked':''}> Ativo</label>
+ <label>Frequência<select data-campo="tipo">${[['diario','Diariamente'],['semanal','Dias da semana'],['unico','Uma vez']].map(([v,t])=>`<option value="${v}" ${p.tipo===v?'selected':''}>${t}</option>`).join('')}</select></label>
+ <label>Data<input data-campo="data" type="date" value="${escape(p.data||'')}" ${p.tipo!=='unico'?'disabled':''}></label>
+ <label>Horário (Brasília)<input data-campo="hora" type="time" value="${escape(p.hora)}"></label>
+ <button data-excluir="${escape(p.id)}" type="button">Excluir</button></div>
+ ${p.tipo==='semanal'?'<div class="dias-agenda">'+['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map((d,n)=>`<label class="checkbox-agenda"><input data-dia="${n}" type="checkbox" ${(p.dias||[]).includes(n)?'checked':''}>${d}</label>`).join('')+'</div>':''}</div>`).join('')||'<p class="sub">Nenhum agendamento cadastrado. Clique em Adicionar agendamento.</p>';}
+ byId('agenda-lista').addEventListener('input',e=>{const row=e.target.closest('.regra-agenda');if(!row)return;const p=draft.find(x=>x.id===row.dataset.id);const key=e.target.dataset.campo;if(key)p[key]=key==='ativo'?e.target.checked:e.target.value;byId('agenda-status').textContent='Alterações ainda não salvas.'});
+ byId('agenda-lista').addEventListener('change',e=>{const row=e.target.closest('.regra-agenda');if(!row)return;const p=draft.find(x=>x.id===row.dataset.id);const key=e.target.dataset.campo;if(key)p[key]=key==='ativo'?e.target.checked:e.target.value;if(e.target.dataset.dia!==undefined){const n=Number(e.target.dataset.dia);p.dias=e.target.checked?[...new Set([...(p.dias||[]),n])]:(p.dias||[]).filter(x=>x!==n)}if(key==='tipo')renderAgenda();byId('agenda-status').textContent='Alterações ainda não salvas.'});
+ byId('agenda-lista').addEventListener('click',e=>{const id=e.target.dataset.excluir;if(id){draft=draft.filter(p=>p.id!==id);renderAgenda();byId('agenda-status').textContent='Alterações ainda não salvas.'}});
+ byId('agenda-adicionar').addEventListener('click',()=>{draft.push({id:'agenda-'+Date.now()+'-'+Math.random().toString(16).slice(2),nome:'Atualização '+(draft.length+1),ativo:true,tipo:'diario',data:'',hora:'07:00',dias:[0,1,2,3,4]});renderAgenda();byId('agenda-status').textContent='Alterações ainda não salvas.'});
+ async function loadAgenda(){byId('agenda-status').textContent='Carregando configurações…';try{const {r,s}=await api('/api/agenda');if(!r.ok)throw Error();draft=s.agendamentos||[];byId('navegador-sem-janela').checked=s.navegador_sem_janela!==false;byId('grafico-rede').checked=s.grafico_rede===true;renderAgenda();byId('agenda-status').textContent=qtd(draft.length,'agendamento','agendamentos')+', '+qtd(draft.filter(p=>p.ativo).length,'ativo','ativos')+'.'}catch{byId('agenda-status').textContent='Abra o painel pelo serviço local para configurar.'}}
+ byId('abrir-configuracoes').addEventListener('click',()=>{byId('configuracoes-painel').showModal();loadAgenda()});
+ byId('config-fechar').addEventListener('click',()=>byId('configuracoes-painel').close());
+ byId('agenda-salvar').addEventListener('click',async()=>{try{const {r,s}=await api('/api/agenda',{agendamentos:draft,navegador_sem_janela:byId('navegador-sem-janela').checked,grafico_rede:byId('grafico-rede').checked});if(!r.ok)throw Error(s.message||'Revise os dados e os dias da semana.');draft=s.agendamentos;network(s.grafico_rede_estado);renderAgenda();byId('agenda-status').textContent=qtd(draft.length,'agendamento salvo','agendamentos salvos')+', '+qtd(draft.filter(p=>p.ativo).length,'ativo','ativos')+'.'}catch(e){byId('agenda-status').textContent=e.message||'Não foi possível salvar.'}});
+ if(cfg().key){poll()}else status.textContent='Abra o painel pelo serviço local para executar e agendar as coletas.';
+})();
+</script><!--FLUXOS-MANUAIS-FIM-->
+<label for="company">Empresa / CNPJ</label><select id="company"><option value="">Todas as empresas / CNPJs</option></select>
+<div class="metrics" id="metrics" aria-live="polite"></div>
+<div class="note"><strong>Sem marcação não significa falta.</strong> Os indicadores incluem quem já registrou ponto até a coleta, sem esperar o encerramento do dia. O REP Produção está offline desde 22/07/2026; registros ainda não transmitidos podem alterar a análise.</div>
+<h2>Empresas</h2><div class="wrap"><table><thead><tr><th>Empresa / CNPJ</th><th class="num">Ativos</th><th class="num">Com marcação até a coleta</th><th class="num">Sem marcação até a coleta</th><th class="num">Cobertura diária</th><th class="num">Cobertura mensal</th></tr></thead><tbody id="companies"></tbody></table></div>
+<h2>Cobertura diária da coorte ativa atual</h2><p class="sub">18/09 a 16/11/2026 · cada barra representa um dia · alturas de 0 a 100%. Consulte valores exatos na tabela abaixo.</p><div id="daily" class="bars" role="img" aria-label="Cobertura diária em 60 dias"></div><div class="axis"><span>18/09/2026</span><span>16/11/2026</span></div>
+<details><summary>Valores diários</summary><div class="wrap"><table><thead><tr><th>Data</th><th>Com marcação</th><th>Base atual</th><th>Cobertura</th></tr></thead><tbody id="daytable"></tbody></table></div></details>
+<h2>Cobertura mensal</h2><p class="sub">Ativos atuais com pelo menos uma marcação no mês observado. Setembro e novembro têm recortes parciais.</p><div class="months" id="monthly"></div>
+<h2>Equipamentos e iDCloud</h2><div class="wrap"><table><thead><tr><th>Equipamento / modelo</th><th>Serial</th><th>Última conexão / sincronização</th><th>Status de conexão</th><th class="num">Usuários pendentes</th><th>Autenticação / papel</th></tr></thead><tbody id="devices"></tbody></table></div>
+<h2>Ativos sem marcação em 16/11/2026</h2><p class="sub">Ausência de registro na fonte coletada; sem classificação de falta ou irregularidade.</p><div class="wrap"><table><thead><tr><th>Funcionário</th><th>Departamento</th><th>CPF / PIS mascarados</th><th>Última marcação no recorte</th></tr></thead><tbody id="without"></tbody></table></div>
+<details><summary>Qualidade dos dados, regras e fontes</summary><div id="quality"></div><p>Fontes: exportações RHiD de Clientes, Empresas, Funcionários, Equipamentos e Relatório de AFDs. Monitoramento iDCloud e modelos consultados nas telas. Filiais sem registros: o site recusou exportação. CSV tabular de marcações não substitui AFD fiscal original.</p><p>Denominador histórico: quadro ativo atual. Não foram reconstruídas escalas, férias, afastamentos ou vínculos históricos. Percentuais sem ativos são não aplicáveis. O dashboard funciona offline e não atualiza automaticamente.</p><p>CPF/PIS completos, credenciais e coordenadas não estão incluídos neste dashboard. Consulte LEIA-ME.md para rastreabilidade, chaves e limites.</p></details>
+<footer>Logme · prova de conceito · base local, sem publicação externa · período de 60 dias inclusivos</footer>
+</main><script id="consulta-por-cliente"></script></body></html>

@@ -1,0 +1,20 @@
+<dialog id="configuracoes-painel" style="width:min(1000px,95vw);max-height:85vh;overflow:auto;border:1px solid #a9bfcc;border-radius:10px;padding:24px;color:#183044">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:16px"><h2 style="margin:0">Configurações</h2><button id="config-fechar" type="button">Fechar</button></div>
+<h3>Acesso RHiD</h3><p id="credencial-status" class="sub"></p>
+<h3>Execução do navegador</h3><label class="checkbox-agenda"><input id="navegador-sem-janela" type="checkbox" checked> Executar coletas sem abrir janela do Chrome</label><p class="sub">Aplicado na próxima coleta. A configuração e validação do acesso pelo arquivo 04 continuam abrindo uma janela.</p>
+<h3>Gráfico em outra tela</h3><label class="checkbox-agenda"><input id="grafico-rede" type="checkbox"> Disponibilizar somente o gráfico na rede local</label><p class="sub">Aplicado ao salvar, sem reiniciar. Endereço: http://IP-DESTE-COMPUTADOR:8771/. Somente totais e data da coleta são exibidos; o painel operacional permanece local. Se o acesso local funcionar mas outro computador não acessar, confira o IP e a liberação TCP 8771 no firewall da rede.</p><p id="grafico-rede-status" class="sub" role="status"></p>
+<h3>Agendamentos de atualização</h3><p class="sub">Cadastre quantos horários precisar. Horário de Brasília. Alterar esta lista não interrompe a coleta atual.</p>
+<div id="agenda-lista"></div>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px"><button id="agenda-adicionar" type="button">Adicionar agendamento</button><button id="agenda-salvar" type="button" style="background:#087f7a;color:white">Salvar configurações</button></div>
+<p id="agenda-status" role="status" class="sub"></p>
+<p class="sub">Salvar não inicia atualização. Horários já passados não são recuperados. Mantenha o computador ligado, conectado e o serviço aberto antes dos horários escolhidos. Se uma coleta já estiver em andamento no horário agendado, não será criada outra na fila. O botão Atualizar Dados continua disponível para execução manual.</p>
+</dialog>
+<style id="estilo-configuracoes">
+#configuracoes-painel button{cursor:pointer;padding:10px 14px;border:1px solid #a9bfcc;border-radius:6px;background:white;color:#183044}
+#configuracoes-painel .regra-agenda{border:1px solid #dce7ed;border-radius:8px;padding:16px;margin:12px 0;background:#f7fafc}
+#configuracoes-painel .campos-agenda{display:flex;gap:14px;flex-wrap:wrap;align-items:end}
+#configuracoes-painel label{display:flex;flex-direction:column;gap:6px;font-size:14px;margin:0}
+#configuracoes-painel label.checkbox-agenda{flex-direction:row;align-items:center}
+#configuracoes-painel input:not([type=checkbox]),#configuracoes-painel select{padding:9px;font-size:14px;max-width:220px;border:1px solid #a9bfcc;border-radius:5px}
+#configuracoes-painel .dias-agenda{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+</style>
