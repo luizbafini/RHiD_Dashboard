@@ -3,7 +3,7 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from datetime import datetime,timezone,timedelta
 import json,threading,queue,secrets,getpass,sys,re,subprocess,webbrowser,time
-from coletor_navegador import ColetorSite,FalhaColeta,FalhaAutenticacao,ColetaCancelada,ler_csv,carteira
+from coletor_navegador import ColetorSite,FalhaColeta,FalhaAutenticacao,FalhaNavegacaoLogin,ColetaCancelada,ler_csv,carteira
 from gestao_downloads import TEMP,preparar,limpar_pasta,limpar_afd_antigos
 from banco_logme import ATIVO
 ROOT=Path(__file__).resolve().parent;OUT=ROOT/'entregas';MAN=ROOT/'dados/manual';PORT=8770;KEY=secrets.token_urlsafe(32);TZ=timezone(timedelta(hours=-3))
@@ -84,7 +84,7 @@ def worker():
                     else:
                         from carga_inicial import executar_cliente
                         executar_cliente(bot,domain,stage,inicial=mode=='inicial')
-                except ColetaCancelada:raise
+                except (ColetaCancelada,FalhaNavegacaoLogin):raise
                 except Exception as ex:
                     from diagnostico_coleta import registrar
                     registrar(domain,ex,getattr(bot,'etapa_coleta',None),getattr(bot,'diagnostico_tela',None))

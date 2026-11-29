@@ -5,13 +5,19 @@ import sys,re,json,csv,shutil,subprocess,unicodedata,os
 from gestao_downloads import TEMP
 from banco_logme import ATIVO
 ROOT=Path(__file__).resolve().parent;sys.path.insert(0,str(ROOT/'.runtime_python'))
-from playwright.sync_api import sync_playwright,expect,TimeoutError as TimeoutNavegador
+from playwright.sync_api import sync_playwright,expect,Error as ErroNavegador,TimeoutError as TimeoutNavegador
+from diagnostico_coleta import classificar_navegacao
 TZ=timezone(timedelta(hours=-3));MAN=ROOT/'dados/manual';ORIG=ROOT/'dados/originais'
 
 class FalhaColeta(Exception):pass
 class FalhaAutenticacao(FalhaColeta):pass
 class ColetaCancelada(FalhaColeta):pass
 class TelaIndisponivel(TimeoutNavegador):pass
+
+class FalhaNavegacaoLogin(FalhaColeta):
+    def __init__(self,codigo):
+        self.codigo=codigo
+        super().__init__(f'Não foi possível carregar a tela de login do RHiD ({codigo}).')
 
 def credenciais_recusadas(text):
     # Uma mensagem deve conter a rejeição explícita na mesma linha.
@@ -91,17 +97,45 @@ class ColetorSite:
         for value in (self.secret['email'],self.secret['email'].strip(),self.secret['password']):
             if value:lines=[line.replace(value,'[oculto]') for line in lines]
         salvar_json(out/'erro_login.json',{'estado':'login_nao_confirmado','avisos':lines[:5]})
-    def login(self,domain=None,revenda=False):
-        self.checkpoint()
+    def nova_pagina_login(self):
+        if not self.browser.is_connected():
+            self.reiniciar_navegador()
         if self.context:self.context.close()
         self.context=self.browser.new_context(accept_downloads=True,locale='pt-BR',timezone_id='America/Sao_Paulo')
         self.page=p=self.context.new_page();p.set_default_timeout(45000)
-        self.saude_pagina=dict(status_documento=0,falhas_recursos=0,erros_javascript=0)
-        p.on('requestfailed',lambda _:self.saude_pagina.__setitem__('falhas_recursos',self.saude_pagina['falhas_recursos']+1))
-        p.on('pageerror',lambda _:self.saude_pagina.__setitem__('erros_javascript',self.saude_pagina['erros_javascript']+1))
+        saude=self.saude_pagina
+        p.on('requestfailed',lambda _:saude.__setitem__('falhas_recursos',saude['falhas_recursos']+1))
+        p.on('pageerror',lambda _:saude.__setitem__('erros_javascript',saude['erros_javascript']+1))
+        return p
+
+    def abrir_login(self):
+        self.diagnostico_tela=None
         self.etapa_coleta='login: carregar o formulário de e-mail'
-        response=p.goto('https://rhid.com.br/v2/#/login',wait_until='domcontentloaded',timeout=60000)
-        if response is not None:self.saude_pagina['status_documento']=response.status
+        for tentativa in (1,2):
+            self.checkpoint()
+            self.saude_pagina=dict(status_documento=0,falhas_recursos=0,erros_javascript=0,tentativas_navegacao=tentativa)
+            causa=None
+            try:
+                p=self.nova_pagina_login()
+                response=p.goto('https://rhid.com.br/v2/#/login',wait_until='domcontentloaded',timeout=60000)
+                status=response.status if response is not None else 0
+                self.saude_pagina['status_documento']=status
+                if status<400:
+                    return p
+                codigo,repetir=f'HTTP_LOGIN_{status}',status==408 or 500<=status<600
+            except TimeoutNavegador as ex:
+                codigo,repetir,causa='TEMPO_LIMITE_NAVEGACAO',True,ex
+            except ErroNavegador as ex:
+                causa=ex
+                codigo,repetir=classificar_navegacao(ex)
+            self.diagnostico_tela={**self.saude_pagina,'navegador_conectado':self.browser.is_connected()}
+            if tentativa==2 or not repetir:
+                raise FalhaNavegacaoLogin(codigo) from causa
+            self.update(f'Falha ao abrir o login ({codigo}). Tentando novamente em uma nova sessão.')
+            self.diagnostico_tela=None
+
+    def login(self,domain=None,revenda=False):
+        p=self.abrir_login()
         self.aguardar_visivel(p.locator('#email'),'login: aguardar o campo de e-mail')
         self.etapa_coleta='login: aguardar a inicialização do formulário'
         p.wait_for_function('''()=>{const a=window.angular;if(!a)return false;const e=document.querySelector('#email'),s=document.querySelector('#password');if(!e||!s)return false;const i=a.element(e).injector();return !!i&&!!a.element(e).controller('ngModel')&&!!a.element(s).controller('ngModel')&&i.get('$http').pendingRequests.length===0}''',timeout=25000)

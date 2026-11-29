@@ -23,7 +23,9 @@ def build():
         version['instalacao']='nova' if kind=='instalacao' else 'atualizacao_hibrida'
         files['VERSAO_PACOTE.json']=json.dumps(version,indent=2,ensure_ascii=False).encode()
         files['MANIFESTO_SHA256.json']=json.dumps({n:hashlib.sha256(v).hexdigest() for n,v in files.items()},indent=2).encode()
-        target=folder/('RHID_Dashboard_'+kind+'_v4_0_repositorio_1.zip')
+        release=version['versao'].replace('.','_')
+        revision=version['revisao_repositorio']
+        target=folder/f'RHID_Dashboard_{kind}_{release}_repositorio_{revision}.zip'
         with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED) as z:
             for name,data in files.items():
                 info=zipfile.ZipInfo(name);info.compress_type=zipfile.ZIP_DEFLATED

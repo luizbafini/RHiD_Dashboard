@@ -21,9 +21,10 @@ def main():
                 modules=([node.module.split('.')[0]] if isinstance(node,ast.ImportFrom) and node.module else [a.name.split('.')[0] for a in node.names] if isinstance(node,ast.Import) else [])
                 for module in modules:
                     assert module in external or module+'.py' in source,('Import ausente',name,module)
-    # Referência funcional: alterações permitidas são somente normalização documentada.
+    # Preserva os hashes históricos e permite os arquivos com alterações documentadas.
     baseline=json.loads((ROOT/'docs/BASE_V4_0_SHA256.json').read_text(encoding='utf-8'))['sha256_lf_fontes_preservadas']
     allowed={'VERSAO_PACOTE.json','registrar_lote_manual.py','dashboard_template.html','renderizar_painel_pg.py','coletor_navegador.py'}
+    allowed.update({'carga_inicial.py','diagnostico_coleta.py','servico_navegador.py'})
     for name,digest in baseline.items():
         if name not in allowed:assert hashlib.sha256((ROOT/name).read_bytes().replace(b'\r\n',b'\n')).hexdigest()==digest,('Divergência da base',name)
     for path in (ROOT/'dist').glob('*.zip'):

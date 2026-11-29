@@ -102,7 +102,7 @@ def executar():
     iniciar() # Também impede concorrência com o serviço na distribuição híbrida.
     from banco_logme import empresas,carteira_banco,configurar
     from acesso_rhid import obter_acesso
-    from coletor_navegador import ColetorSite,FalhaAutenticacao
+    from coletor_navegador import ColetorSite,FalhaAutenticacao,FalhaNavegacaoLogin
     from gestao_downloads import preparar,TEMP,limpar_pasta
     from psycopg.types.json import Jsonb
     with conectar() as db:
@@ -136,6 +136,8 @@ def executar():
                 executar_cliente(bot,domain,stage,inicial=True)
             except FalhaAutenticacao:
                 errors.append({'dominio':domain,'motivo':'Acesso recusado; tentativas interrompidas'});break
+            except FalhaNavegacaoLogin:
+                raise
             except Exception as ex:
                 from diagnostico_coleta import registrar
                 phase=getattr(bot,'etapa_coleta',None);report=registrar(domain,ex,phase,getattr(bot,'diagnostico_tela',None))
@@ -145,6 +147,10 @@ def executar():
         result=concluir(errors)
         if not result['concluida']:raise CargaParcial('Carga parcial: '+str(len(errors))+(' empresa com falha.' if len(errors)==1 else ' empresas com falha.')+' Os demais foram preservados. Execute 05 novamente para retomar os pendentes.')
         limpar_pasta(TEMP)
+    except FalhaNavegacaoLogin as ex:
+        ETAPA_CARGA=bot.etapa_coleta
+        print(str(ex),flush=True)
+        raise
     except Exception:
         if not getattr(bot,'diagnostico_tela',None):
             try:bot.diagnostico_tela=bot.estado_estrutural()

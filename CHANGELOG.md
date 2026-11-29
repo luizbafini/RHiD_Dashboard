@@ -1,5 +1,11 @@
 # Histórico consolidado
 
+## Correção de navegação do coletor
+
+- A abertura do login tenta novamente uma vez em outro contexto para falhas transitórias e relança o navegador se ele estiver desconectado.
+- O relatório técnico inclui o código da falha, o status HTTP quando disponível e o número de tentativas. As mensagens brutas do Playwright ficam fora do JSON.
+- Falhas persistentes na abertura do endereço de login interrompem a rodada antes de repetir o erro nos demais domínios. A carga histórica pode ser retomada a partir dos registros já confirmados.
+
 ## v4.0 — base funcional de 23/11/2026
 
 Este registro consolida o estado entregue em testes; não atribui datas individuais a mudanças antigas sem evidência. O manifesto `docs/BASE_V4_0_SHA256.json` registra os hashes das fontes da distribuição de referência, sem dados ou credenciais.
