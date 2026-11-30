@@ -1,6 +1,7 @@
 """Valida o HTML versionado, filtros, navegação e CSVs no Chromium."""
 import csv
 import os
+import re
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -22,6 +23,8 @@ def testar(pagina, url):
     pagina.on('request', lambda req: rede.append(req.url) if req.url.startswith('http') else None)
     pagina.goto(url)
     expect(pagina).to_have_title('Bafini.Tec | Monitoramento RHiD')
+    expect(pagina.locator('header .tag')).to_have_text('Bafini.Tec · RHID')
+    expect(pagina.locator('body')).not_to_contain_text(re.compile(r'\blogme\b', re.IGNORECASE))
     expect(pagina.locator('#metrics b')).to_have_text(['40', '23', '17', '57,5%', '100%', '1 / 3'])
     expect(pagina.locator('#comunicacao-total')).to_have_text('7')
     expect(pagina.locator('#comunicacao-verde')).to_have_text('3')
