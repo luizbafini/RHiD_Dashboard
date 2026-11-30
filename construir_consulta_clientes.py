@@ -14,9 +14,9 @@ def read(p):
     try:t=b.decode('utf-8-sig')
     except UnicodeDecodeError:t=b.decode('cp1252')
     return list(csv.DictReader(t.splitlines(),delimiter=';'))
-from banco_logme import ATIVO
+from banco_bafini_tec import ATIVO
 if ATIVO.exists():
-    from banco_logme import painel,resumo
+    from banco_bafini_tec import painel,resumo
     from renderizar_painel_pg import gerar
     gerar(painel())
     print(json.dumps(resumo(),ensure_ascii=True))

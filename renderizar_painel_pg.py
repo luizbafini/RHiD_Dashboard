@@ -32,9 +32,9 @@ def gerar(data):
     data=normalizar(data)
     clients=data['clientes'];diagnosis=data.get('diagnostico_acesso')
     (OUT/'consulta_clientes.json').write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
-    from banco_logme import resumo
+    from banco_bafini_tec import resumo
     counts=resumo();(OUT/'validacao_indicadores.json').write_text(json.dumps({**counts,'referencia_do_dia':data['data_atual'],'dominios_com_coleta_do_dia':sum(c['referencia']==data['data_atual'] for c in clients),'integridade':'Transações e chaves estrangeiras PostgreSQL','fonte':'PostgreSQL','dominios_com_exportacao_nao_conciliada':[]},ensure_ascii=False,indent=2),encoding='utf-8')
-    html_path=OUT/'dashboard_logme.html';template=ROOT/'dashboard_template.html'
+    html_path=OUT/'dashboard_bafini_tec.html';template=ROOT/'dashboard_template.html'
     html=(template if template.exists() else html_path).read_text(encoding='utf-8')
     html=re.sub(r'<section id="inventario-manual">[\s\S]*?</section>','',html)
     html=html.replace('<!--FLUXOS-MANUAIS-FIM-->','<!--FLUXOS-MANUAIS-FIM-->'+inventario(data),1)

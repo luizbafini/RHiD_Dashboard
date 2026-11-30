@@ -15,7 +15,7 @@ const red=el('comunicacao-vermelho')?.parentElement;
 if(red){red.setAttribute('role','button');red.tabIndex=0;red.style.cursor='pointer';red.setAttribute('aria-label','Ver empresas sem comunicação observada hoje');red.addEventListener('click',missing);red.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();missing();}});}
 const donut=el('comunicacao-donut');donut.style.cursor='pointer';
 donut.addEventListener('click',e=>{const box=donut.getBoundingClientRect(),x=e.clientX-box.left-box.width/2,y=e.clientY-box.top-box.height/2,r=Math.hypot(x,y),angle=(Math.atan2(y,x)*180/Math.PI+450)%360;const total=Number(el('comunicacao-total').textContent)||0,yes=Number(el('comunicacao-verde').textContent)||0;if(total&&r>=box.width*.34&&r<=box.width/2&&angle>=yes/total*360)missing();});
-async function refresh(){const cfg=window.LOGME_LOCAL;if(!cfg){el('comunicacao-lista-status').textContent='Abra o painel pelo serviço local (03) para consultar as empresas.';return;}
+async function refresh(){const cfg=window.BAFINI_TEC_LOCAL;if(!cfg){el('comunicacao-lista-status').textContent='Abra o painel pelo serviço local (03) para consultar as empresas.';return;}
 try{const r=await fetch(cfg.url+'/api/comunicacao/empresas',{cache:'no-store',headers:{'X-Job-Key':cfg.key}});if(!r.ok)throw Error();payload=await r.json();render();}catch{el('comunicacao-lista-status').textContent='Não foi possível atualizar a lista; confira o serviço local.';}setTimeout(refresh,15000);}
-refresh();
+if(window.COMUNICACAO_DEMO){payload=window.COMUNICACAO_DEMO;render();}else{refresh();}
 })();

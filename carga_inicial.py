@@ -62,7 +62,7 @@ def executar_cliente(bot,domain,stage,inicial=False,wait=None):
                     recover()
 
 def concluir(errors):
-    from banco_logme import configurar
+    from banco_bafini_tec import configurar
     config=estado()
     if config is None:return
     config['concluida']=not errors and not config['pendentes']
@@ -100,7 +100,7 @@ def executar():
     BOT_CARGA=None;ETAPA_CARGA='conectar ao banco e obter a trava de execução'
     from postgres_local import iniciar,conectar
     iniciar() # Também impede concorrência com o serviço na distribuição híbrida.
-    from banco_logme import empresas,carteira_banco,configurar
+    from banco_bafini_tec import empresas,carteira_banco,configurar
     from acesso_rhid import obter_acesso
     from coletor_navegador import ColetorSite,FalhaAutenticacao,FalhaNavegacaoLogin
     from gestao_downloads import preparar,TEMP,limpar_pasta

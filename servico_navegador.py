@@ -5,7 +5,7 @@ from datetime import datetime,timezone,timedelta
 import json,threading,queue,secrets,getpass,sys,re,subprocess,webbrowser,time
 from coletor_navegador import ColetorSite,FalhaColeta,FalhaAutenticacao,FalhaNavegacaoLogin,ColetaCancelada,ler_csv,carteira
 from gestao_downloads import TEMP,preparar,limpar_pasta,limpar_afd_antigos
-from banco_logme import ATIVO
+from banco_bafini_tec import ATIVO
 ROOT=Path(__file__).resolve().parent;OUT=ROOT/'entregas';MAN=ROOT/'dados/manual';PORT=8770;KEY=secrets.token_urlsafe(32);TZ=timezone(timedelta(hours=-3))
 SECRET={};LOCK=threading.RLock();JOBS=queue.Queue();STATE={'running':False,'done':0,'total':0,'message':'Serviço pronto','errors':[],'mode':None,'finished':None}
 CANCELAR=threading.Event();REINICIAR=None
@@ -26,9 +26,9 @@ def estado_atual():
         if p.get('running') and p.get('started'):p['decorrido_segundos']=max(0,(datetime.now(TZ)-datetime.fromisoformat(p['started'])).total_seconds())
         return p
 def install_runtime():
-    for p in [OUT/'dashboard_logme.html']:
+    for p in [OUT/'dashboard_bafini_tec.html']:
         h=p.read_text(encoding='utf-8');h=re.sub(r'<!--RUNTIME-LOCAL-->[\s\S]*?<!--FIM-RUNTIME-LOCAL-->','',h)
-        config='<!--RUNTIME-LOCAL--><script>window.LOGME_LOCAL='+json.dumps({'url':f'http://127.0.0.1:{PORT}','key':KEY})+';</script><!--FIM-RUNTIME-LOCAL-->'
+        config='<!--RUNTIME-LOCAL--><script>window.BAFINI_TEC_LOCAL='+json.dumps({'url':f'http://127.0.0.1:{PORT}','key':KEY})+';</script><!--FIM-RUNTIME-LOCAL-->'
         p.write_text(h.replace('<head>','<head>'+config,1),encoding='utf-8')
 def update(message):
     with LOCK:STATE['message']=message
@@ -42,7 +42,7 @@ def rebuild(daily=False):
 def preparar_abertura():
     # Reaplica apresentação e controles antes de servir a primeira página; sem coleta.
     if ATIVO.exists():
-        from banco_logme import aplicar_escopo_rhid
+        from banco_bafini_tec import aplicar_escopo_rhid
         aplicar_escopo_rhid()
     rebuild(False)
 def worker():
@@ -57,7 +57,7 @@ def worker():
             else:
                 available=bot.login()
                 if ATIVO.exists():
-                    from banco_logme import carteira_banco
+                    from banco_bafini_tec import carteira_banco
                     rows=carteira_banco()
                 else:rows=ler_csv(carteira())
                 if mode=='inicial':
@@ -71,7 +71,7 @@ def worker():
                 if mode=='dados_pendentes':
                     today=datetime.now(TZ).date().isoformat()
                     if ATIVO.exists():
-                        from banco_logme import ultima_referencia
+                        from banco_bafini_tec import ultima_referencia
                         domains=[d for d in domains if ultima_referencia(d)!=today]
                     else:domains=[d for d in domains if not (MAN/d/'coleta.json').exists() or json.loads((MAN/d/'coleta.json').read_text(encoding='utf-8')).get('fim')!=today]
             with LOCK:STATE['total']=len(domains)
@@ -215,7 +215,7 @@ class Handler(BaseHTTPRequestHandler):
             from comunicacao_clientes import pagina_grafico
             try:return self.send(pagina_grafico(),'text/html')
             except Exception:return self.send('Resumo de comunicação indisponível','text/plain',503)
-        if self.path in ('/','/dashboard_logme.html'):return self.send((OUT/'dashboard_logme.html').read_text(encoding='utf-8'),'text/html')
+        if self.path in ('/','/dashboard_bafini_tec.html','/dashboard_logme.html'):return self.send((OUT/'dashboard_bafini_tec.html').read_text(encoding='utf-8'),'text/html')
         return self.send('{}',status=404)
     def do_POST(self):
         if not self.permitted() or self.headers.get('X-Job-Key')!=KEY:return self.send('{}',status=403)
@@ -240,7 +240,7 @@ if __name__=='__main__':
         import urllib.request
         try:
             with urllib.request.urlopen(f'http://127.0.0.1:{PORT}/',timeout=2) as response:
-                active=b'LOGME_LOCAL' in response.read()
+                active=b'BAFINI_TEC_LOCAL' in response.read()
             if active:webbrowser.open(f'http://127.0.0.1:{PORT}/');sys.exit(0)
         except (OSError,ValueError):pass
     if ATIVO.exists():

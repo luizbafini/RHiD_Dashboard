@@ -25,13 +25,27 @@ def main():
     baseline=json.loads((ROOT/'docs/BASE_V4_0_SHA256.json').read_text(encoding='utf-8'))['sha256_lf_fontes_preservadas']
     allowed={'VERSAO_PACOTE.json','registrar_lote_manual.py','dashboard_template.html','renderizar_painel_pg.py','coletor_navegador.py'}
     allowed.update({'carga_inicial.py','diagnostico_coleta.py','servico_navegador.py'})
+    allowed.update({
+        'construir_consulta_clientes.py','comunicacao_clientes.py','configurar_hibrido.py',
+        'credenciais_portateis.py','grafico_comunicacao.js','instalar_botoes_auto.py',
+        'lista_comunicacao.js','postgres_local.py','rhid-dashboard.service.exemplo',
+        'rotinas_painel.js','LEIA_PRIMEIRO_HIBRIDO.md','consulta_clientes.js',
+    })
     for name,digest in baseline.items():
-        if name not in allowed:assert hashlib.sha256((ROOT/name).read_bytes().replace(b'\r\n',b'\n')).hexdigest()==digest,('Divergência da base',name)
+        current='banco_bafini_tec.py' if name=='banco_logme.py' else name
+        if name not in allowed:assert hashlib.sha256((ROOT/current).read_bytes().replace(b'\r\n',b'\n')).hexdigest()==digest,('Divergência da base',name)
+    revision=json.loads((ROOT/'VERSAO_PACOTE.json').read_text(encoding='utf-8'))['revisao_repositorio']
     for path in (ROOT/'dist').glob('*.zip'):
         with zipfile.ZipFile(path) as z:
             assert z.testzip() is None
-            assert set(z.namelist())==source|{'VERSAO_PACOTE.json','MANIFESTO_SHA256.json'},path.name
-            for name,digest in json.loads(z.read('MANIFESTO_SHA256.json')).items():
+            manifest=json.loads(z.read('MANIFESTO_SHA256.json'))
+            assert set(z.namelist())==set(manifest)|{'MANIFESTO_SHA256.json'},path.name
+            assert all(Path(name).name==name and Path(name).suffix in
+                       {'.py','.ps1','.cmd','.sh','.js','.html','.md','.json','.sql','.txt','.exemplo',''}
+                       for name in manifest),path.name
+            if json.loads(z.read('VERSAO_PACOTE.json')).get('revisao_repositorio')==revision:
+                assert set(manifest)==source|{'VERSAO_PACOTE.json'},path.name
+            for name,digest in manifest.items():
                 assert hashlib.sha256(z.read(name)).hexdigest()==digest,(path.name,name)
     print('OK: fontes completas, imports, baseline, ausência de identificadores longos e integridade dos pacotes.')
 

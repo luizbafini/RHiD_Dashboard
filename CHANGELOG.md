@@ -1,5 +1,11 @@
 # Histórico consolidado
 
+## Revisão 3 — Bafini.Tec e demonstração
+
+- Marca Bafini.Tec no painel e nas saídas geradas. Nomes de clientes continuam vindo das fontes originais.
+- Demonstração offline com sete clientes fictícios, filtros, gráfico e exportação CSV.
+- A rota anterior e as variáveis de ambiente legadas continuam aceitas em instalações atualizadas.
+
 ## Correção de navegação do coletor
 
 - A abertura do login tenta novamente uma vez em outro contexto para falhas transitórias e relança o navegador se ele estiver desconectado.

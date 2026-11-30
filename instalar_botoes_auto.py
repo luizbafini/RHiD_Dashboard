@@ -3,7 +3,7 @@ import re
 ROOT=Path(__file__).resolve().parent
 js=(ROOT/'rotinas_painel.js').read_text(encoding='utf-8')
 
-for p in (ROOT/'entregas/dashboard_logme.html',ROOT/'dashboard_template.html'):
+for p in (ROOT/'entregas/dashboard_bafini_tec.html',ROOT/'dashboard_template.html'):
     h=p.read_text(encoding='utf-8');h=re.sub(r'<dialog id="pedido-coleta"[\s\S]*?</dialog>','',h)
     h=re.sub(r'<script>\s*\(\(\)=>\{\s*const byId=[\s\S]*?</script>','',h,count=1)
     h=re.sub(r'<script id="botoes-automaticos">[\s\S]*?</script>','',h)

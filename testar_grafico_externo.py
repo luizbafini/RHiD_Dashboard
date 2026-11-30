@@ -17,7 +17,7 @@ with patch.object(g,'resumo_comunicacao',lambda:payload),patch.object(g,'pagina_
         with urllib.request.urlopen(base+'/api/comunicacao') as r:
             assert json.load(r)==payload
             assert r.headers['Cache-Control']=='no-store'
-        for path,method,code in [('/api/status','GET',404),('/api/run','GET',404),('/dashboard_logme.html','GET',404),('/api/comunicacao/empresas','GET',404),('/api/run','POST',405)]:
+        for path,method,code in [('/api/status','GET',404),('/api/run','GET',404),('/dashboard_bafini_tec.html','GET',404),('/api/comunicacao/empresas','GET',404),('/api/run','POST',405)]:
             try:urllib.request.urlopen(urllib.request.Request(base+path,method=method));raise AssertionError(path)
             except urllib.error.HTTPError as e:assert e.code==code
         with sync_playwright() as pw:

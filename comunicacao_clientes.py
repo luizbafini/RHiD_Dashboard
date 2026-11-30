@@ -3,7 +3,7 @@ from datetime import datetime,timedelta,time
 from zoneinfo import ZoneInfo
 from pathlib import Path
 import json
-from banco_logme import conectar
+from banco_bafini_tec import conectar
 from apresentacao import texto
 SP=ZoneInfo('America/Sao_Paulo')
 ROOT=Path(__file__).resolve().parent

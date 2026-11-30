@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 import os,sys,json,getpass,secrets,re,shutil,traceback,platform,uuid
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT/'.runtime_python'))
-from credenciais_portateis import criar_chave,caminho_chave,salvar,gravar,CONFIG as KEY_CONFIG
+from credenciais_portateis import criar_chave,caminho_chave,chave_no_ambiente,salvar,gravar,CONFIG as KEY_CONFIG
 from carga_inicial import tres_meses_antes,validar_inicio
 ETAPA='entrada dos parâmetros'
 VERSAO='2026-11-23-v4.0'
@@ -93,7 +93,7 @@ def main():
         etapa('conferir nomes do banco e usuário')
         if db.execute('SELECT 1 FROM pg_database WHERE datname=%s',(name,)).fetchone() or db.execute('SELECT 1 FROM pg_roles WHERE rolname=%s',(role,)).fetchone():raise RuntimeError('Banco ou usuário já existe. Escolha nomes novos; nenhum banco existente foi sobrescrito.')
         created_key=False
-        if not KEY_CONFIG.exists() and not os.environ.get('LOGME_KEY_FILE'):
+        if not KEY_CONFIG.exists() and not chave_no_ambiente():
             etapa('gerar a chave de criptografia')
             path=criar_chave()
             created_key=True
@@ -109,7 +109,7 @@ def main():
     salvar('postgres',dict(password=app_password));salvar('rhid',secret)
     gravar(ROOT/'.postgresql/conexao.json',json.dumps(dict(host=host,porta=port,usuario=role,banco=name,pg_dump=binary)).encode())
     for directory in ('entregas','dados/temporarios','config'):(ROOT/directory).mkdir(parents=True,exist_ok=True)
-    from banco_logme import esquema,configurar
+    from banco_bafini_tec import esquema,configurar
     etapa('criar tabelas e registrar o período inicial')
     esquema();configurar('carga_inicial',dict(inicio=start.isoformat(),fim=today.isoformat(),concluida=False,erros=[]))
     manifest=dict(id=uuid.uuid4().hex,produto='RHID_Dashboard',banco=name,usuario=role,arquivo_chave=str(caminho_chave()),chave_criada_pela_instalacao=created_key)

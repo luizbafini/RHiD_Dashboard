@@ -7,6 +7,7 @@ function draw(p){const total=Math.max(0,Math.trunc(Number(p.total)||0)),yes=Math
  get('comunicacao-atualizacao').textContent='Última atualização: '+(stamp&&!Number.isNaN(stamp.getTime())?new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'}).format(stamp).replace(',',' -')+' (Brasília)':'ainda não realizada');
 }
 if(window.COMUNICACAO_INICIAL)draw(window.COMUNICACAO_INICIAL);
-const base=window.LOGME_LOCAL?.url||(location.protocol.startsWith('http')?location.origin:null);
+if(window.COMUNICACAO_DEMO)return;
+const base=window.BAFINI_TEC_LOCAL?.url||(location.protocol.startsWith('http')?location.origin:null);
 async function update(){try{if(base){const r=await fetch(base+'/api/comunicacao',{cache:'no-store'});if(r.ok)draw(await r.json())}}catch{}setTimeout(update,15000)}update();
 })();

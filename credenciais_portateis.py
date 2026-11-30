@@ -22,8 +22,11 @@ def gravar(path,data):
     finally:
         if temp.exists():temp.unlink()
 
+def chave_no_ambiente():
+    return os.environ.get('BAFINI_TEC_KEY_FILE') or os.environ.get('LOGME_KEY_FILE')
+
 def caminho_chave():
-    env=os.environ.get('LOGME_KEY_FILE')
+    env=chave_no_ambiente()
     if env:return Path(env).expanduser().resolve()
     if not CONFIG.exists():raise RuntimeError('Configure o cofre portátil antes de iniciar.')
     return Path(json.loads(CONFIG.read_text(encoding='utf-8'))['arquivo_chave']).expanduser().resolve()

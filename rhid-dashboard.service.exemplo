@@ -10,7 +10,7 @@ Group=rhid
 WorkingDirectory=/opt/rhid-dashboard
 ExecStart=/opt/rhid-dashboard/.venv/bin/python /opt/rhid-dashboard/servico_navegador.py
 Environment=PYTHONUNBUFFERED=1
-Environment=LOGME_BROWSER_CHANNEL=
+Environment=BAFINI_TEC_BROWSER_CHANNEL=
 UMask=0077
 Restart=on-failure
 RestartSec=30

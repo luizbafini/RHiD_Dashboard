@@ -1,6 +1,6 @@
 (()=>{
  const qtd=(n,s,p)=>n+' '+(n===1?s:p);
- const byId=id=>document.getElementById(id),cfg=()=>window.LOGME_LOCAL||{url:'http://127.0.0.1:8770',key:''};
+ const byId=id=>document.getElementById(id),cfg=()=>window.BAFINI_TEC_LOCAL||{url:'http://127.0.0.1:8770',key:''};
  const box=byId('rotinas-manuais');let status=byId('execucao-status');
  if(!status){status=document.createElement('p');status.id='execucao-status';status.className='sub';status.setAttribute('role','status');status.setAttribute('aria-live','polite');box.append(status)}
  let tempo=byId('tempo-execucao');if(!tempo){tempo=document.createElement('p');tempo.id='tempo-execucao';tempo.className='sub';box.append(tempo)}

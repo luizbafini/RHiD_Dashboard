@@ -30,7 +30,7 @@ A chave Fernet é gerada automaticamente fora do projeto, em `.rhid-dashboard`
 na pasta pessoal. Configuração local e registro no banco identificam a instalação
 e quais recursos foram criados por ela. `.segredos/rhid.enc` e `postgres.enc`
 contêm somente valores criptografados. `config/segredos.json` guarda o caminho
-da chave; `LOGME_KEY_FILE` pode indicar uma chave já existente. Quem possui
+da chave; `BAFINI_TEC_KEY_FILE` pode indicar uma chave já existente. Quem possui
 chave e cofre consegue abri-los; mantenha uma cópia segura e separada da chave.
 
 O 05 confere os clientes ativos, empresas/unidades, funcionários e equipamentos.

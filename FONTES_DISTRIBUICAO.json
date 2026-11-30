@@ -15,7 +15,7 @@
   "acesso_rhid.py",
   "agendamento.py",
   "apresentacao.py",
-  "banco_logme.py",
+  "banco_bafini_tec.py",
   "carga_inicial.py",
   "carteira_revenda.py",
   "coletor_navegador.py",

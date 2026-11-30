@@ -25,9 +25,9 @@ for item in json.loads(source.read_text(encoding='utf-8')):
             models.append(dict(id=m['id'],nome=name,modelo=m['modelo'],serial=v[1],empresa=v[2],ultima_comunicacao_cadastro=m['ultima_comunicacao_cadastro'],ultima_conexao=v[4],ultima_sincronizacao=v[5],status=status,pendentes=int(v[6]),autenticacao=v[8],papel=v[9]))
         else:
             models.append(dict(id=m['id'],nome=name,modelo=m['modelo'],serial=m.get('serial','Não informado pelo monitoramento'),ultima_comunicacao_cadastro=m['ultima_comunicacao_cadastro'],ultima_conexao='Não listado no iDCloud',ultima_sincronizacao='Não listado no iDCloud',status='Não listado no iDCloud',pendentes=None,autenticacao='Não informado',papel='Não informado'))
-    from banco_logme import ATIVO
+    from banco_bafini_tec import ATIVO
     if ATIVO.exists():
-        from banco_logme import importar_cadastro
+        from banco_bafini_tec import importar_cadastro
         companies=list(csv.DictReader(arquivos['empresas'].read_text(encoding='utf-8-sig').splitlines(),delimiter=';'))
         importar_cadastro(dom,companies,models,item['coletado_em'])
         print(dom+': cadastro salvo no PostgreSQL; sem AFD')

@@ -3,7 +3,7 @@ from pathlib import Path
 from datetime import datetime,timedelta,timezone
 import sys,re,json,csv,shutil,subprocess,unicodedata,os
 from gestao_downloads import TEMP
-from banco_logme import ATIVO
+from banco_bafini_tec import ATIVO
 ROOT=Path(__file__).resolve().parent;sys.path.insert(0,str(ROOT/'.runtime_python'))
 from playwright.sync_api import sync_playwright,expect,Error as ErroNavegador,TimeoutError as TimeoutNavegador
 from diagnostico_coleta import classificar_navegacao
@@ -53,7 +53,7 @@ class ColetorSite:
             config=ROOT/'config/agendamento.json'
             try:headless=json.loads(config.read_text(encoding='utf-8')).get('navegador_sem_janela',True) if config.exists() else True
             except (OSError,ValueError):headless=True
-        channel=os.environ.get('LOGME_BROWSER_CHANNEL','chrome')
+        channel=os.environ.get('BAFINI_TEC_BROWSER_CHANNEL','chrome')
         self.opcoes_navegador=dict(**({'channel':channel} if channel else {}),headless=bool(headless),downloads_path=str(TEMP/'navegador'))
         self.browser=self.pw.chromium.launch(**self.opcoes_navegador)
         self.context=None;self.page=None
@@ -193,7 +193,7 @@ class ColetorSite:
         domains=[x.strip() for x in combo.locator('li').all_inner_texts() if re.fullmatch(r'[A-Za-z0-9_-]+',x.strip()) and x.strip()!='—']
         access={'fonte':'Seletor de domínio do site RHiD','conferido_em':datetime.now(TZ).isoformat(),'dominios_disponiveis':domains}
         if ATIVO.exists():
-            from banco_logme import configurar
+            from banco_bafini_tec import configurar
             configurar('acesso',access)
         else:salvar_json(MAN/'acesso_site.json',access)
         if domain is None:return domains
@@ -267,7 +267,7 @@ class ColetorSite:
         clientes,fonte=obter_carteira(diagnosis,len(rows),baixar,aviso)
         if ATIVO.exists():
             self.etapa_coleta='revenda: validar e gravar a carteira no banco'
-            from banco_logme import atualizar_carteira
+            from banco_bafini_tec import atualizar_carteira
             atualizar_carteira(clientes,diagnosis,fonte=fonte)
         else:
             MAN.mkdir(parents=True,exist_ok=True)
@@ -327,7 +327,7 @@ class ColetorSite:
         salvar_json(folder/'coleta.json',old)
 
     def dados_banco(self,domain,stage):
-        from banco_logme import empresas,planejar,retomou_comunicacao,importar_diario,norm,confirmar_documento
+        from banco_bafini_tec import empresas,planejar,retomou_comunicacao,importar_diario,norm,confirmar_documento
         self.update(domain+': funcionários e planejamento incremental');self.login(domain);p=self.page
         companies=empresas(domain)
         if not companies:raise FalhaColeta('Cadastro pendente; execute Refazer Análise Inicial')
@@ -365,7 +365,7 @@ class ColetorSite:
         self.etapa_coleta='validar e gravar a transação no banco'
         try:result=importar_diario(domain,stage/'funcionarios.csv',queries,meta,monitor)
         except Exception as ex:
-            from banco_logme import DadosInvalidos
+            from banco_bafini_tec import DadosInvalidos
             if isinstance(ex,DadosInvalidos):raise FalhaColeta(str(ex)) from None
             raise
         self.update(domain+': '+str(result['novas'])+' marcações novas; '+str(result['repetidas'])+' já conhecidas')
